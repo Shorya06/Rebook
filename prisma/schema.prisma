@@ -1,0 +1,54 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  books     Book[]
+  requests  Request[] @relation("UserRequests")
+  receivedRequests Request[] @relation("ReceivedRequests")
+}
+
+model Book {
+  id          String   @id @default(cuid())
+  title       String
+  author      String
+  description String
+  category    String
+  condition   String
+  price       Float?
+  location    String
+  images      String   // Comma separated URLs
+  type        String   // "sell", "donate", "exchange"
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  requests    Request[]
+}
+
+model Request {
+  id        String   @id @default(cuid())
+  bookId    String
+  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation("UserRequests", fields: [userId], references: [id], onDelete: Cascade)
+  ownerId   String
+  owner     User     @relation("ReceivedRequests", fields: [ownerId], references: [id], onDelete: Cascade)
+  status    String   @default("pending") // "pending", "accepted", "rejected"
+  message   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
